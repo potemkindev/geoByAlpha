@@ -1,0 +1,16 @@
+[http]
+listen = "127.0.0.1:8080"
+query_timeout = "200ms"
+
+[index]
+# Relative paths are resolved relative to this configuration file.
+path = "data/geo.sqlite"
+
+[search]
+default_limit = 10
+max_limit = 50
+max_query_chars = 80
+
+[ranking]
+home_country = "RU"
+cis_country_codes = ["AM", "AZ", "BY", "KZ", "KG", "MD", "TJ", "TM", "UZ"]
