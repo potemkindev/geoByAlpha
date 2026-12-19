@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Geo by Alpha — открытый проект для автодополнения населённых пунктов по данным GeoNames. Попробуйте демо на русском и английском.">
+  <title>Geo by Alpha — поиск населённых пунктов</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: var(--foreground, light-dark(#1d2925, #e6efe6));
+      --quiet: var(--muted-foreground, light-dark(#52635a, #a9beb0));
+      --line: var(--border, light-dark(#cbd5ca, #4a5b50));
+      --paper: #f0f3e7;
+      --forest: #142a23;
+      --forest-ink: #edf3e6;
+      --forest-quiet: #becfc2;
+      --lime: #ddf696;
+      --mono: var(--font-mono, ui-monospace, monospace);
+      font: 16px/1.5 var(--font-sans, system-ui, sans-serif);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; }
+    .page { max-width: 62rem; margin-inline: auto; }
+    a { color: inherit; text-underline-offset: .23em; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .site-head, .site-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .55rem 1.25rem;
+      padding-block: .85rem;
+      font-size: .85rem;
+    }
+    .brand { display: flex; align-items: center; gap: .55rem; font-weight: 780; }
+    .brand-mark {
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      background: radial-gradient(circle, currentColor 0 2px, transparent 2.5px);
+    }
+    nav { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
+    .hero {
+      padding: clamp(1rem, 3.8vw, 2rem);
+      border-radius: .9rem;
+      background: var(--forest);
+      color: var(--forest-ink);
+    }
+    .intro {
+      display: grid;
+      gap: .95rem 1.4rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .66fr);
+      align-items: end;
+      padding-bottom: clamp(1.25rem, 4vw, 2.15rem);
+    }
+    h1 { margin: 0; font-size: clamp(2.35rem, 6.35vw, 4.65rem); line-height: 1; letter-spacing: -.062em; }
+    h1 em { font-style: normal; color: var(--lime); }
+    h2 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
+    p { margin: 0; }
+    .intro p { max-width: 30ch; color: var(--forest-quiet); font-size: .9rem; }
+    .demo { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); min-width: 0; }
+    .search, .place { min-width: 0; padding: clamp(.85rem, 2.9vw, 1.25rem); }
+    .search {
+      display: flex;
+      flex-direction: column;
+      border-radius: .65rem 0 0 .65rem;
+      color-scheme: light;
+      background: var(--paper);
+      color: #172d24;
+    }
+    .place { border-radius: 0 .65rem .65rem 0; background: #203a30; }
+    label { display: block; margin-bottom: .45rem; font-size: .88rem; font-weight: 700; }
+    input {
+      display: block; width: 100%; padding: .6rem .7rem;
+      color: #142a23; background: #fff; border: 1px solid #6f8274; border-radius: .4rem;
+    }
+    .examples { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin-top: .65rem; }
+    .examples button {
+      background: transparent; color: #274137; border: 1px solid #aeb9a8;
+      border-radius: .3rem; padding: .18rem .4rem; font-size: .8rem;
+    }
+    .examples button:hover { background: #e0ead7; }
+    .hint, .caption { color: #455951; font-size: .78rem; }
+    .place .hint, .place .caption { color: var(--forest-quiet); }
+    .results { list-style: none; padding: 0; margin: .85rem 0 0; }
+    .results:empty { display: none; }
+    .results button {
+      display: block; width: 100%; text-align: start; padding: .45rem .55rem;
+      color: inherit; background: transparent; border: 1px solid transparent;
+      border-radius: .35rem; overflow-wrap: anywhere;
+    }
+    .results button:hover { background: #e0ead7; }
+    .results button[aria-pressed="true"] { background: #e0ead7; border-color: #9eae99; }
+    .results span { display: block; }
+    .results span:first-child { font-weight: 660; }
+    .caption { margin-top: .7rem; }
+    #sample { margin-block-start: auto; padding-top: 1rem; }
+    .place-title {
+      margin-top: .3rem; font-size: clamp(1.28rem, 3.4vw, 2.05rem);
+      line-height: 1.1; letter-spacing: -.035em; overflow-wrap: anywhere;
+    }
+    .location { margin-top: .3rem; color: var(--forest-quiet); font-size: .84rem; }
+    .plot { margin: .75rem 0 .45rem; color: var(--forest-quiet); font: .67rem/1.3 var(--mono); }
+    .plot-body { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); align-items: stretch; }
+    .axis-lat, .axis-lon { display: flex; justify-content: space-between; }
+    .axis-lat { flex-direction: column; padding-inline-end: .4rem; text-align: end; }
+    .axis-lon { padding-inline-start: 2.3rem; padding-block-start: .2rem; }
+    .graticule {
+      position: relative; overflow: hidden; min-height: 4.8rem; height: clamp(5rem, 15vw, 8rem);
+      border: 1px solid #547165;
+      background:
+        linear-gradient(to right, #547165 1px, transparent 1px) left top / calc(100% / 6) 100%,
+        linear-gradient(to bottom, #547165 1px, transparent 1px) left top / 100% calc(100% / 6),
+        #1a332a;
+    }
+    .projection-x, .projection-y, .marker { position: absolute; }
+    .projection-x { inset: 0 auto 0 var(--x); border-inline-start: 1px dashed #b1ce87; transition: left .22s ease-out; }
+    .projection-y { inset: var(--y) 0 auto 0; border-top: 1px dashed #b1ce87; transition: top .22s ease-out; }
+    .marker {
+      left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+      width: .68rem; height: .68rem; border-radius: 50%; background: var(--lime);
+      outline: 3px solid #ddf69655; transition: left .22s ease-out, top .22s ease-out;
+    }
+    .place dl { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .7rem; margin: .65rem 0 0; }
+    .place dl div:first-child { grid-column: 1 / -1; }
+    dt { color: var(--forest-quiet); font-size: .74rem; }
+    dd { margin: .08rem 0 0; overflow-wrap: anywhere; }
+    code { font-family: var(--mono); font-size: .8em; }
+    .connections {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); gap: 1rem;
+      margin-top: 1.15rem;
+    }
+    .connections section { border-top: 1px solid var(--line); padding-top: .8rem; min-width: 0; }
+    .connections p { margin-top: .4rem; color: var(--quiet); font-size: .88rem; }
+    .connections a { display: inline-block; margin-top: .55rem; font-size: .88rem; font-weight: 650; }
+    details { margin-top: .5rem; font-size: .84rem; }
+    summary { cursor: pointer; }
+    pre { margin: .45rem 0 0; padding: .65rem; background: var(--surface-recessed, light-dark(#e9f0e6, #22312b)); white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { font-size: .95em; }
+    .site-foot { margin-top: 1rem; border-top: 1px solid var(--line); color: var(--quiet); }
+    [hidden] { display: none !important; }
+    @media (max-width: 37rem) {
+      .intro, .demo, .connections { grid-template-columns: minmax(0, 1fr); }
+      .intro p { max-width: 42ch; }
+      .search { border-radius: .65rem .65rem 0 0; }
+      .place { border-radius: 0 0 .65rem .65rem; }
+      .place dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .projection-x, .projection-y, .marker { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="site-head">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Geo by Alpha</span>
+      <nav aria-label="Разделы сайта">
+        <a href="#api">API</a>
+        <a href="#setup">Запуск у себя</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <section class="intro" aria-labelledby="headline">
+        <h1 id="headline">От первых букв<br> <em>до координат</em></h1>
+        <p>Открытый проект для автодополнения населённых пунктов на русском и английском.</p>
+      </section>
+
+      <section class="demo" aria-label="Демонстрация поиска">
+        <div class="search">
+          <label for="query">Введите название города</label>
+          <input id="query" type="search" value="Вла" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="sample">
+          <div class="examples" role="group" aria-label="Примеры запросов">
+            <span class="hint">Попробуйте</span>
+            <button type="button" data-query="Пете">Пете</button>
+            <button type="button" data-query="Вла">Вла</button>
+            <button type="button" data-query="New">New</button>
+            <button type="button" data-query="yor">yor</button>
+          </div>
+          <p id="status" class="caption" role="status" hidden></p>
+          <ul class="results" id="results" aria-label="Найденные города"></ul>
+          <p id="sample" class="caption">В примере пять городов из каталога GeoNames.</p>
+        </div>
+        <div class="place">
+          <p class="hint">Выбранный город</p>
+          <div id="selection" aria-live="polite">
+            <div id="place-details">
+              <h2 class="place-title" id="place-name"></h2>
+              <p class="location" id="location"></p>
+              <div class="plot" aria-hidden="true">
+                <div class="plot-body">
+                  <div class="axis-lat"><span>+90°</span><span>0°</span><span>−90°</span></div>
+                  <div class="graticule">
+                    <div class="projection-x"></div>
+                    <div class="projection-y"></div>
+                    <div class="marker"></div>
+                  </div>
+                </div>
+                <div class="axis-lon"><span>−180°</span><span>0°</span><span>+180°</span></div>
+              </div>
+              <dl>
+                <div><dt>Координаты</dt><dd><code id="coordinates"></code></dd></div>
+                <div><dt>Часовой пояс</dt><dd><code id="timezone"></code></dd></div>
+                <div><dt>GeoNames ID</dt><dd><code id="place-id"></code></dd></div>
+              </dl>
+            </div>
+            <p id="selection-empty" class="caption" hidden>Здесь появятся данные найденного города.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="connections">
+      <section id="api" aria-labelledby="api-heading">
+        <h2 id="api-heading">Открытый API</h2>
+        <p>Локальный API принимает запросы от двух символов и возвращает подсказки в JSON.</p>
+        <details>
+          <summary>Пример запроса к локальному API</summary>
+          <pre><code>curl -fsSG 'http://127.0.0.1:8080/v1/search' \
+  --data-urlencode 'q=Пете' --data 'limit=3'</code></pre>
+        </details>
+        <a href="https://github.com/potemkindev/geoByAlpha/blob/main/docs/api.ru.md">Документация API</a>
+      </section>
+      <section id="setup" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">Запустите у себя</h2>
+        <p>Поднимите HTTP-сервис со встроенным каталогом GeoNames или подключите библиотеку Go.</p>
+        <a href="https://github.com/potemkindev/geoByAlpha/blob/main/README.ru.md">Инструкция по запуску</a>
+      </section>
+    </div>
+
+    <footer class="site-foot">
+      <span>Данные <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.ru">CC BY 4.0</a></span>
+      <a href="https://github.com/potemkindev/geoByAlpha">Исходный код</a>
+    </footer>
+  </main>
+
+  <script>
+    const places = [
+      { id: 498817, ru: ["Санкт-Петербург", "Санкт-Петербург, Россия"], en: ["Saint Petersburg", "Saint Petersburg, Russia"], aliases: ["Петербург", "St Petersburg"], coordinates: "59.93863, 30.31413", timezone: "Europe/Moscow" },
+      { id: 2013348, ru: ["Владивосток", "Приморский край, Россия"], en: ["Vladivostok", "Primorsky Krai, Russia"], aliases: [], coordinates: "43.10562, 131.87353", timezone: "Asia/Vladivostok" },
+      { id: 473247, ru: ["Владимир", "Владимирская область, Россия"], en: ["Vladimir", "Vladimir Oblast, Russia"], aliases: [], coordinates: "56.13854, 40.39976", timezone: "Europe/Moscow" },
+      { id: 625144, ru: ["Минск", "Минск, Беларусь"], en: ["Minsk", "Minsk, Belarus"], aliases: [], coordinates: "53.90019, 27.56653", timezone: "Europe/Minsk" },
+      { id: 5128581, ru: ["Нью-Йорк", "Нью-Йорк, США"], en: ["New York", "New York, United States"], aliases: ["New York City"], coordinates: "40.71427, -74.00597", timezone: "America/New_York" },
+    ];
+
+    function normalize(text) {
+      return text.toLowerCase().replace(/ё/g, "е").replace(/[\s\p{Pd}]+/gu, " ").trim();
+    }
+
+    function searchPlaces(query) {
+      const prefix = normalize(query);
+      const firstLetter = prefix.match(/\p{L}/u)?.[0] ?? "";
+      const language = /\p{Script=Cyrillic}/u.test(firstLetter) ? "ru" : "en";
+      if ([...prefix].length < 2) return { language, matches: [], shortQuery: true };
+
+      const matches = places.filter(place =>
+        [place.ru[0], place.en[0], ...place.aliases].some(name => {
+          const label = normalize(name);
+          return label.startsWith(prefix) || label.includes(" " + prefix);
+        }),
+      );
+      return { language, matches, shortQuery: false };
+    }
+
+    function project(latitude, longitude) {
+      return {
+        x: (longitude + 180) / 360 * 100,
+        y: (90 - latitude) / 180 * 100,
+      };
+    }
+
+    const get = id => document.getElementById(id);
+    const query = get("query");
+    const results = get("results");
+    const status = get("status");
+    const plot = document.querySelector(".graticule");
+
+    function select(place, language, button) {
+      get("place-details").hidden = !place;
+      get("selection-empty").hidden = Boolean(place);
+      if (!place) return;
+
+      for (const result of results.querySelectorAll("button")) {
+        result.setAttribute("aria-pressed", String(result === button));
+      }
+      const name = get("place-name");
+      const location = get("location");
+      name.textContent = place[language][0];
+      name.lang = language;
+      location.textContent = place[language][1];
+      location.lang = language;
+      get("coordinates").textContent = place.coordinates;
+      const [latitude, longitude] = place.coordinates.split(", ").map(Number);
+      const { x, y } = project(latitude, longitude);
+      plot.style.setProperty("--x", x + "%");
+      plot.style.setProperty("--y", y + "%");
+      get("timezone").textContent = place.timezone;
+      get("place-id").textContent = place.id;
+    }
+
+    function render() {
+      const { language, matches, shortQuery } = searchPlaces(query.value);
+      results.replaceChildren();
+      status.hidden = matches.length > 0;
+      status.textContent = matches.length ? "" : shortQuery
+        ? "Введите минимум два символа."
+        : "В демонстрационной выборке совпадений нет.";
+
+      const buttons = matches.map(place => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.lang = language;
+        const name = document.createElement("span");
+        const location = document.createElement("span");
+        name.textContent = place[language][0];
+        location.textContent = place[language][1];
+        location.className = "hint";
+        button.append(name, location);
+        button.addEventListener("click", () => select(place, language, button));
+        item.append(button);
+        results.append(item);
+        return button;
+      });
+      select(matches[0], language, buttons[0]);
+    }
+
+    query.addEventListener("input", render);
+    for (const button of document.querySelectorAll("[data-query]")) {
+      button.addEventListener("click", () => {
+        query.value = button.dataset.query;
+        render();
+        query.focus();
+      });
+    }
+    render();
+  </script>
+</body>
+</html>
