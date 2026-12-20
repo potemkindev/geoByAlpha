@@ -8,15 +8,13 @@
   <style>
     :root {
       color-scheme: light dark;
-      --ink: var(--foreground, light-dark(#1d2925, #e6efe6));
-      --quiet: var(--muted-foreground, light-dark(#52635a, #a9beb0));
-      --line: var(--border, light-dark(#cbd5ca, #4a5b50));
-      --paper: #f0f3e7;
-      --forest: #142a23;
-      --forest-ink: #edf3e6;
-      --forest-quiet: #becfc2;
-      --lime: #ddf696;
-      --mono: var(--font-mono, ui-monospace, monospace);
+      --ink: var(--foreground, light-dark(#15262d, #e9f1f0));
+      --quiet: var(--muted-foreground, light-dark(#465c64, #aec4c6));
+      --line: var(--border, light-dark(#cbdad7, #354b4a));
+      --paper: var(--card, light-dark(#fff, #172423));
+      --wash: var(--surface-recessed, light-dark(#eef5f2, #1d2c2a));
+      --green: light-dark(#14634e, #7ad4b3);
+      --selected: light-dark(#e3f2eb, #233d34);
       font: 16px/1.5 var(--font-sans, system-ui, sans-serif);
       color: var(--ink);
     }
@@ -24,7 +22,7 @@
     body { margin: 0; background: transparent; }
     .page { max-width: 62rem; margin-inline: auto; }
     a { color: inherit; text-underline-offset: .23em; }
-    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
     button, input { font: inherit; }
     button { cursor: pointer; }
     .site-head, .site-foot {
@@ -33,126 +31,86 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: .55rem 1.25rem;
-      padding-block: .85rem;
+      padding-block: .8rem;
       font-size: .85rem;
     }
-    .brand { display: flex; align-items: center; gap: .55rem; font-weight: 780; }
+    .site-head { border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: .6rem; font-weight: 750; }
     .brand-mark {
-      inline-size: 1.15rem;
-      block-size: 1.15rem;
-      border: 1px solid currentColor;
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+      border: 1.5px solid var(--green);
       border-radius: 50%;
-      background: radial-gradient(circle, currentColor 0 2px, transparent 2.5px);
+      background:
+        linear-gradient(var(--green), var(--green)) center / 1px 100% no-repeat,
+        linear-gradient(var(--green), var(--green)) center / 100% 1px no-repeat;
     }
     nav { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
-    .hero {
-      padding: clamp(1rem, 3.8vw, 2rem);
-      border-radius: .9rem;
-      background: var(--forest);
-      color: var(--forest-ink);
-    }
-    .intro {
-      display: grid;
-      gap: .95rem 1.4rem;
-      grid-template-columns: minmax(0, 1fr) minmax(0, .66fr);
-      align-items: end;
-      padding-bottom: clamp(1.25rem, 4vw, 2.15rem);
-    }
-    h1 { margin: 0; font-size: clamp(2.35rem, 6.35vw, 4.65rem); line-height: 1; letter-spacing: -.062em; }
-    h1 em { font-style: normal; color: var(--lime); }
+    .intro { padding-block: clamp(1.6rem, 6vw, 3.3rem) 1.4rem; }
+    h1 { margin: 0; max-width: 16ch; font-size: clamp(2.15rem, 6.1vw, 4.2rem); line-height: 1.03; letter-spacing: -.055em; }
     h2 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
     p { margin: 0; }
-    .intro p { max-width: 30ch; color: var(--forest-quiet); font-size: .9rem; }
-    .demo { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); min-width: 0; }
-    .search, .place { min-width: 0; padding: clamp(.85rem, 2.9vw, 1.25rem); }
-    .search {
-      display: flex;
-      flex-direction: column;
-      border-radius: .65rem 0 0 .65rem;
-      color-scheme: light;
+    .intro p { max-width: 54ch; margin-top: .9rem; color: var(--quiet); }
+    .demo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .88fr);
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
       background: var(--paper);
-      color: #172d24;
     }
-    .place { border-radius: 0 .65rem .65rem 0; background: #203a30; }
-    label { display: block; margin-bottom: .45rem; font-size: .88rem; font-weight: 700; }
+    .search, .place { min-width: 0; padding: clamp(.85rem, 3.3vw, 1.45rem); }
+    .place { border-inline-start: 1px solid var(--line); background: var(--wash); border-radius: 0 1rem 1rem 0; }
+    label { display: block; margin-bottom: .45rem; font-size: .88rem; font-weight: 680; }
     input {
       display: block; width: 100%; padding: .6rem .7rem;
-      color: #142a23; background: #fff; border: 1px solid #6f8274; border-radius: .4rem;
+      color: var(--ink); background: var(--paper); border: 1px solid var(--green); border-radius: .5rem;
     }
     .examples { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin-top: .65rem; }
     .examples button {
-      background: transparent; color: #274137; border: 1px solid #aeb9a8;
-      border-radius: .3rem; padding: .18rem .4rem; font-size: .8rem;
+      background: transparent; color: var(--green); border: 1px solid var(--line);
+      border-radius: .35rem; padding: .18rem .45rem; font-size: .8rem;
     }
-    .examples button:hover { background: #e0ead7; }
-    .hint, .caption { color: #455951; font-size: .78rem; }
-    .place .hint, .place .caption { color: var(--forest-quiet); }
+    .examples button:hover { background: var(--wash); }
+    .hint, .caption { color: var(--quiet); font-size: .78rem; }
     .results { list-style: none; padding: 0; margin: .85rem 0 0; }
     .results:empty { display: none; }
     .results button {
-      display: block; width: 100%; text-align: start; padding: .45rem .55rem;
-      color: inherit; background: transparent; border: 1px solid transparent;
-      border-radius: .35rem; overflow-wrap: anywhere;
+      display: block; width: 100%; text-align: start; padding: .45rem .6rem;
+      color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: .4rem;
+      overflow-wrap: anywhere;
     }
-    .results button:hover { background: #e0ead7; }
-    .results button[aria-pressed="true"] { background: #e0ead7; border-color: #9eae99; }
+    .results button:hover { background: var(--wash); }
+    .results button[aria-pressed="true"] { background: var(--selected); border-color: var(--line); }
     .results span { display: block; }
-    .results span:first-child { font-weight: 660; }
     .caption { margin-top: .7rem; }
-    #sample { margin-block-start: auto; padding-top: 1rem; }
     .place-title {
-      margin-top: .3rem; font-size: clamp(1.28rem, 3.4vw, 2.05rem);
+      margin-top: .35rem; font-size: clamp(1.35rem, 3.8vw, 2rem);
       line-height: 1.1; letter-spacing: -.035em; overflow-wrap: anywhere;
     }
-    .location { margin-top: .3rem; color: var(--forest-quiet); font-size: .84rem; }
-    .plot { margin: .75rem 0 .45rem; color: var(--forest-quiet); font: .67rem/1.3 var(--mono); }
-    .plot-body { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); align-items: stretch; }
-    .axis-lat, .axis-lon { display: flex; justify-content: space-between; }
-    .axis-lat { flex-direction: column; padding-inline-end: .4rem; text-align: end; }
-    .axis-lon { padding-inline-start: 2.3rem; padding-block-start: .2rem; }
-    .graticule {
-      position: relative; overflow: hidden; min-height: 4.8rem; height: clamp(5rem, 15vw, 8rem);
-      border: 1px solid #547165;
-      background:
-        linear-gradient(to right, #547165 1px, transparent 1px) left top / calc(100% / 6) 100%,
-        linear-gradient(to bottom, #547165 1px, transparent 1px) left top / 100% calc(100% / 6),
-        #1a332a;
-    }
-    .projection-x, .projection-y, .marker { position: absolute; }
-    .projection-x { inset: 0 auto 0 var(--x); border-inline-start: 1px dashed #b1ce87; transition: left .22s ease-out; }
-    .projection-y { inset: var(--y) 0 auto 0; border-top: 1px dashed #b1ce87; transition: top .22s ease-out; }
-    .marker {
-      left: var(--x); top: var(--y); transform: translate(-50%, -50%);
-      width: .68rem; height: .68rem; border-radius: 50%; background: var(--lime);
-      outline: 3px solid #ddf69655; transition: left .22s ease-out, top .22s ease-out;
-    }
-    .place dl { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .7rem; margin: .65rem 0 0; }
-    .place dl div:first-child { grid-column: 1 / -1; }
-    dt { color: var(--forest-quiet); font-size: .74rem; }
-    dd { margin: .08rem 0 0; overflow-wrap: anywhere; }
-    code { font-family: var(--mono); font-size: .8em; }
+    .location { margin-top: .35rem; color: var(--quiet); font-size: .88rem; }
+    .place dl { margin: 1rem 0 0; }
+    .place dl div { border-top: 1px solid var(--line); padding-block: .4rem; }
+    dt { color: var(--quiet); font-size: .76rem; }
+    dd { margin: .12rem 0 0; overflow-wrap: anywhere; }
+    code { font-family: var(--font-mono, ui-monospace, monospace); font-size: .84em; }
     .connections {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); gap: 1rem;
-      margin-top: 1.15rem;
+      margin-top: 1.35rem;
     }
-    .connections section { border-top: 1px solid var(--line); padding-top: .8rem; min-width: 0; }
+    .connections section { border-top: 1px solid var(--line); padding-top: .85rem; min-width: 0; }
     .connections p { margin-top: .4rem; color: var(--quiet); font-size: .88rem; }
-    .connections a { display: inline-block; margin-top: .55rem; font-size: .88rem; font-weight: 650; }
+    .connections a { display: inline-block; margin-top: .55rem; color: var(--green); font-size: .88rem; font-weight: 650; }
     details { margin-top: .5rem; font-size: .84rem; }
     summary { cursor: pointer; }
-    pre { margin: .45rem 0 0; padding: .65rem; background: var(--surface-recessed, light-dark(#e9f0e6, #22312b)); white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre { margin: .45rem 0 0; padding: .65rem; background: var(--wash); white-space: pre-wrap; overflow-wrap: anywhere; }
     pre code { font-size: .95em; }
-    .site-foot { margin-top: 1rem; border-top: 1px solid var(--line); color: var(--quiet); }
+    .site-foot { margin-top: 1.2rem; border-top: 1px solid var(--line); color: var(--quiet); }
     [hidden] { display: none !important; }
-    @media (max-width: 37rem) {
-      .intro, .demo, .connections { grid-template-columns: minmax(0, 1fr); }
-      .intro p { max-width: 42ch; }
-      .search { border-radius: .65rem .65rem 0 0; }
-      .place { border-radius: 0 0 .65rem .65rem; }
-      .place dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .projection-x, .projection-y, .marker { transition: none; }
+    @media (max-width: 35rem) {
+      .demo, .connections { grid-template-columns: minmax(0, 1fr); }
+      .place { border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 0 0 1rem 1rem; }
+      .place dl div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .2rem .7rem; }
     }
   </style>
 </head>
@@ -166,55 +124,42 @@
       </nav>
     </header>
 
-    <div class="hero">
-      <section class="intro" aria-labelledby="headline">
-        <h1 id="headline">От первых букв<br> <em>до координат</em></h1>
-        <p>Открытый проект для автодополнения населённых пунктов на русском и английском.</p>
-      </section>
+    <section class="intro" aria-labelledby="headline">
+      <h1 id="headline">Поиск городов для вашего приложения</h1>
+      <p>Добавьте автодополнение по первым буквам. Открытый проект ищет населённые пункты на русском и английском и возвращает регион, страну, координаты и часовой пояс.</p>
+    </section>
 
-      <section class="demo" aria-label="Демонстрация поиска">
-        <div class="search">
-          <label for="query">Введите название города</label>
-          <input id="query" type="search" value="Вла" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="sample">
-          <div class="examples" role="group" aria-label="Примеры запросов">
-            <span class="hint">Попробуйте</span>
-            <button type="button" data-query="Пете">Пете</button>
-            <button type="button" data-query="Вла">Вла</button>
-            <button type="button" data-query="New">New</button>
-            <button type="button" data-query="yor">yor</button>
-          </div>
-          <p id="status" class="caption" role="status" hidden></p>
-          <ul class="results" id="results" aria-label="Найденные города"></ul>
-          <p id="sample" class="caption">В примере пять городов из каталога GeoNames.</p>
+    <section class="demo" aria-label="Демонстрация поиска">
+      <div class="search">
+        <label for="query">Введите название города</label>
+        <input id="query" type="search" value="Пете" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="sample">
+        <div class="examples" role="group" aria-label="Примеры запросов">
+          <span class="hint">Попробуйте</span>
+          <button type="button" data-query="Пете">Пете</button>
+          <button type="button" data-query="Вла">Вла</button>
+          <button type="button" data-query="New">New</button>
+          <button type="button" data-query="yor">yor</button>
         </div>
-        <div class="place">
-          <p class="hint">Выбранный город</p>
-          <div id="selection" aria-live="polite">
-            <div id="place-details">
-              <h2 class="place-title" id="place-name"></h2>
-              <p class="location" id="location"></p>
-              <div class="plot" aria-hidden="true">
-                <div class="plot-body">
-                  <div class="axis-lat"><span>+90°</span><span>0°</span><span>−90°</span></div>
-                  <div class="graticule">
-                    <div class="projection-x"></div>
-                    <div class="projection-y"></div>
-                    <div class="marker"></div>
-                  </div>
-                </div>
-                <div class="axis-lon"><span>−180°</span><span>0°</span><span>+180°</span></div>
-              </div>
-              <dl>
-                <div><dt>Координаты</dt><dd><code id="coordinates"></code></dd></div>
-                <div><dt>Часовой пояс</dt><dd><code id="timezone"></code></dd></div>
-                <div><dt>GeoNames ID</dt><dd><code id="place-id"></code></dd></div>
-              </dl>
-            </div>
-            <p id="selection-empty" class="caption" hidden>Здесь появятся данные найденного города.</p>
+        <p id="status" class="caption" role="status" hidden></p>
+        <ul class="results" id="results" aria-label="Найденные города"></ul>
+        <p id="sample" class="caption">В примере пять городов из каталога GeoNames.</p>
+      </div>
+      <div class="place">
+        <p class="hint">Данные выбранного населённого пункта</p>
+        <div id="selection" aria-live="polite">
+          <div id="place-details">
+            <h2 class="place-title" id="place-name"></h2>
+            <p class="location" id="location"></p>
+            <dl>
+              <div><dt>Координаты</dt><dd><code id="coordinates"></code></dd></div>
+              <div><dt>Часовой пояс</dt><dd><code id="timezone"></code></dd></div>
+              <div><dt>GeoNames ID</dt><dd><code id="place-id"></code></dd></div>
+            </dl>
           </div>
+          <p id="selection-empty" class="caption" hidden>Здесь появятся данные найденного города.</p>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <div class="connections">
       <section id="api" aria-labelledby="api-heading">
@@ -268,18 +213,10 @@
       return { language, matches, shortQuery: false };
     }
 
-    function project(latitude, longitude) {
-      return {
-        x: (longitude + 180) / 360 * 100,
-        y: (90 - latitude) / 180 * 100,
-      };
-    }
-
     const get = id => document.getElementById(id);
     const query = get("query");
     const results = get("results");
     const status = get("status");
-    const plot = document.querySelector(".graticule");
 
     function select(place, language, button) {
       get("place-details").hidden = !place;
@@ -296,10 +233,6 @@
       location.textContent = place[language][1];
       location.lang = language;
       get("coordinates").textContent = place.coordinates;
-      const [latitude, longitude] = place.coordinates.split(", ").map(Number);
-      const { x, y } = project(latitude, longitude);
-      plot.style.setProperty("--x", x + "%");
-      plot.style.setProperty("--y", y + "%");
       get("timezone").textContent = place.timezone;
       get("place-id").textContent = place.id;
     }
